@@ -1,422 +1,130 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>포켓몬 지역 퀴즈</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단델의 게임 오락실</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#0a1830;color:#eef4ff;font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif}
-button{font-family:inherit;cursor:pointer}
+  :root { --bg:#17132b; --panel:#241d44; --line:#3d3369; --ink:#fff7e6; --dim:#b3a9d9; --gold:#ffc83d; --pink:#ff6fa5; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    background-image: radial-gradient(circle at 20% 0%, #3a2a78 0, transparent 45%), radial-gradient(circle at 90% 100%, #5a1f55 0, transparent 40%); }
+  button { font: inherit; color: inherit; cursor: pointer; }
 
-/* ---------- 상단 바 ---------- */
-header{position:fixed;left:0;right:0;top:0;height:60px;z-index:20;display:flex;align-items:center;gap:16px;padding:0 20px;
-  background:linear-gradient(#0a1830f2,#0a183000);}
-.logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:900;letter-spacing:1px;text-shadow:0 2px 0 #0007}
-.logo svg{width:30px;height:30px;animation:spin 6s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.total{margin-left:auto;display:flex;align-items:center;gap:8px;background:#0d2347cc;border:1px solid #2c4a7c;border-radius:20px;padding:5px 14px;font-size:15px;font-weight:bold}
-.total b{color:#ffd54a;font-size:18px}
-.ctl{display:flex;gap:8px}
-.pill{background:#0d2347cc;border:1px solid #2c4a7c;color:#cfe1ff;border-radius:20px;padding:6px 13px;font-size:13px;display:flex;align-items:center;gap:7px}
-.pill:hover{background:#18386b;color:#fff}
-.pill.on{background:#245a3a;border-color:#4fd18a;color:#fff}
-.pill .sw{width:26px;height:14px;border-radius:7px;background:#3a4c6e;position:relative;transition:.2s}
-.pill .sw::after{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:.2s}
-.pill.on .sw{background:#4fd18a}
-.pill.on .sw::after{left:14px}
+  /* 메인 */
+  #home { min-height: 100%; padding: 28px 20px 40px; max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; }
+  header { text-align: center; padding: 24px 0 30px; }
+  h1 { margin: 0; font-size: clamp(36px, 9vw, 68px); font-weight: 900; letter-spacing: 1px; line-height: 1.1;
+    text-shadow: 0 3px 0 var(--pink), 0 6px 0 #7a2c63, 0 10px 18px rgba(0,0,0,.45); }
+  header p { margin: 18px 0 0; color: var(--dim); font-size: clamp(15px, 3.6vw, 19px); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; }
+  .card { text-align: left; padding: 0; border: 2px solid var(--line); border-radius: 20px; background: var(--panel); overflow: hidden;
+    display: flex; flex-direction: column; transition: transform .15s, border-color .15s, box-shadow .15s; }
+  .card:hover, .card:focus-visible { transform: translateY(-6px); border-color: var(--gold); box-shadow: 0 14px 0 -6px rgba(255,200,61,.35), 0 16px 30px rgba(0,0,0,.4); outline: none; }
+  .card:active { transform: translateY(-1px); }
+  .thumb { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .art { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .art::after { content: ""; position: absolute; inset: auto 0 0 0; height: 38%; background: linear-gradient(transparent, rgba(0,0,0,.28)); }
+  .art span { position: absolute; line-height: 1; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+  .e1 { font-size: 72px; left: 14%; top: 26%; transform: rotate(-8deg); }
+  .e2 { font-size: 92px; left: 40%; top: 14%; }
+  .e3 { font-size: 64px; right: 10%; top: 40%; transform: rotate(10deg); }
+  .info { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .info h2 { margin: 0; font-size: 19px; line-height: 1.35; }
+  .info p { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.5; flex: 1; }
+  .play { align-self: flex-start; background: var(--gold); color: #2a1d00; font-weight: 800; border-radius: 999px; padding: 7px 18px; font-size: 15px; }
+  footer { margin-top: auto; padding-top: 34px; text-align: center; color: var(--dim); font-size: 13px; line-height: 1.7; }
 
-/* ---------- 지도 ---------- */
-#mapwrap{position:fixed;inset:0;padding-top:46px}
-#map{width:100%;height:100%;display:block}
-.isl{cursor:pointer;outline:0}
-.isl .body{transition:transform .25s cubic-bezier(.3,1.6,.5,1);transform-origin:0 0}
-.isl:hover .body,.isl:focus-visible .body{transform:scale(1.06)}
-.isl:active .body{transform:scale(.99)}
-.isl:hover .hint,.isl:focus-visible .hint{opacity:1}
-.hint{opacity:0;transition:.2s}
-.nm{font-weight:900;font-size:25px;fill:#fff;paint-order:stroke;stroke:#0008;stroke-width:5px;stroke-linejoin:round}
-.sub{font-size:13px;fill:#fff;opacity:.92;paint-order:stroke;stroke:#0007;stroke-width:3px}
-.en{font-size:11px;letter-spacing:3px;fill:#fff;opacity:.7}
-.route{fill:none;stroke:#8fc4ff;stroke-opacity:.45;stroke-width:3;stroke-dasharray:3 11;stroke-linecap:round;animation:dash 14s linear infinite}
-@keyframes dash{to{stroke-dashoffset:-140}}
-.bob{animation:bob 3.2s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-5px)}}
-.cleared-glow{animation:glow 2.4s ease-in-out infinite}
-@keyframes glow{50%{opacity:.35}}
-#note{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);font-size:13px;color:#9fb8e0;background:#0a1830cc;border-radius:14px;padding:5px 14px;pointer-events:none;white-space:nowrap}
-
-/* ---------- 퀴즈 모달 ---------- */
-#modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(4,10,24,.78);backdrop-filter:blur(6px);padding:14px}
-#modal.show{display:flex;animation:fade .2s}
-@keyframes fade{from{opacity:0}}
-.card{position:relative;width:min(860px,100%);max-height:100%;overflow:auto;background:linear-gradient(160deg,#16294d,#0d1b36);border:2px solid var(--c,#4a6fb0);border-radius:22px;padding:20px 24px 22px;box-shadow:0 20px 80px #000a,0 0 60px color-mix(in srgb,var(--c,#4a6fb0) 40%,transparent)}
-.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.tag{background:var(--c);color:#fff;font-weight:900;border-radius:10px;padding:4px 12px;font-size:16px;text-shadow:0 1px 2px #0006}
-.dots{display:flex;gap:6px;flex:1;justify-content:center}
-.dots i{width:22px;height:22px;border-radius:50%;background:#0a1630;border:2px solid #38548a;display:grid;place-items:center;font-size:12px;font-style:normal;transition:.3s}
-.dots i.on{background:#ffd54a;border-color:#fff3b0;color:#5a3b00;box-shadow:0 0 12px #ffd54a99;transform:scale(1.08)}
-.stat{font-size:13px;color:#9fb8e0;min-width:64px;text-align:right}
-.x{background:#0a1630;border:1px solid #38548a;color:#cfe1ff;border-radius:50%;width:32px;height:32px;font-size:16px}
-.x:hover{background:#c0392b;border-color:#e57368}
-.qbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:center}
-.pic{position:relative;aspect-ratio:1;max-height:56vh;margin:0 auto;width:100%;border-radius:18px;overflow:hidden;
-  background:radial-gradient(circle at 50% 42%,#ffffff 0,#dbe9ff 42%,#8fb0e6 100%);box-shadow:inset 0 0 40px #0a2a6a55}
-.pic img{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;transition:filter .5s,opacity .3s;filter:drop-shadow(0 6px 8px #0005)}
-.pic img.sil{filter:brightness(0) drop-shadow(0 0 0 #000)}
-.pic img.hide{opacity:0}
-.spin{position:absolute;inset:0;display:grid;place-items:center;color:#4a6aa5;font-weight:bold;font-size:14px}
-.spin::before{content:"";width:46px;height:46px;border-radius:50%;border:5px solid #b9cdf0;border-top-color:#4a78d0;animation:spin .8s linear infinite;position:absolute}
-.spin span{margin-top:84px}
-.pic .no{position:absolute;left:10px;top:8px;font-size:13px;font-weight:bold;color:#2a4a85;opacity:0;transition:.3s}
-.pic.rev .no{opacity:1}
-.q{font-size:18px;font-weight:bold;margin:0 0 12px;color:#dce9ff}
-.opts{display:grid;gap:10px}
-.opt{display:flex;align-items:center;gap:12px;text-align:left;background:#1d3a6c;border:2px solid #3b5f9d;color:#fff;border-radius:14px;padding:13px 16px;font-size:20px;font-weight:bold;transition:transform .12s,background .15s,border-color .15s}
-.opt kbd{background:#0a1630;border-radius:7px;min-width:26px;height:26px;display:grid;place-items:center;font:bold 13px inherit;color:#9fb8e0}
-.opt:hover:not(:disabled){background:#2a4f8f;transform:translateX(4px)}
-.opt:disabled{cursor:default}
-.opt.ok{background:#1f8a4c;border-color:#6ff0a4;animation:pop .35s}
-.opt.no{background:#a63232;border-color:#ff8a8a;animation:shake .35s}
-.opt.dim{opacity:.45}
-@keyframes pop{50%{transform:scale(1.05)}}
-@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-.fb{min-height:54px;margin-top:12px;display:flex;align-items:center;gap:12px}
-.fb .msg{flex:1;font-size:16px;font-weight:bold}
-.fb .msg.ok{color:#79f2ae}.fb .msg.no{color:#ff9d9d}
-.next{background:linear-gradient(#ffb347,#f07a14);border:0;color:#2b1500;font-weight:900;border-radius:12px;padding:11px 24px;font-size:17px;visibility:hidden}
-.next.show{visibility:visible;animation:pop .3s}
-.next:hover{filter:brightness(1.1)}
-.skip{background:none;border:1px solid #4a6aa5;color:#9fb8e0;border-radius:10px;padding:6px 12px;font-size:13px}
-
-/* ---------- 클리어 화면 ---------- */
-#clear{display:none;text-align:center;padding:10px 0 4px}
-#clear h2{margin:0;font-size:44px;font-weight:900;color:#ffd54a;text-shadow:0 0 30px #ffb300aa,0 3px 0 #0006;animation:pop .6s}
-#clear .st{font-size:46px;letter-spacing:6px;margin:6px 0}
-#clear p{margin:4px 0;color:#c8dbff;font-size:17px}
-#clear img{width:170px;height:170px;object-fit:contain;filter:drop-shadow(0 8px 10px #0008)}
-#clear .row{display:flex;gap:12px;justify-content:center;margin-top:18px}
-.btn{background:#1d3a6c;border:2px solid #3b5f9d;color:#fff;border-radius:12px;padding:11px 22px;font-size:16px;font-weight:bold}
-.btn:hover{background:#2a4f8f}
-.btn.pri{background:linear-gradient(#ffb347,#f07a14);border:0;color:#2b1500}
-#fx{position:fixed;inset:0;pointer-events:none;z-index:60}
-.card.cleared #quiz{display:none}
-.card.cleared #clear{display:block}
-
-@media(max-width:700px){
-  .qbody{grid-template-columns:1fr;gap:12px}.pic{max-height:34vh;width:auto;height:34vh}
-  header{flex-wrap:wrap;height:auto;padding:8px 12px;gap:8px}#mapwrap{padding-top:92px}.logo{font-size:17px}.ctl{width:100%;order:3}
-  .opt{font-size:17px;padding:10px 14px}.dots i{width:17px;height:17px}.stat{display:none}
-}
+  /* 게임 실행 화면 */
+  #play { display: none; position: fixed; inset: 0; flex-direction: column; background: #000; }
+  #bar { height: 54px; display: flex; align-items: center; gap: 14px; padding: 0 12px; background: var(--panel); border-bottom: 2px solid var(--line); flex-shrink: 0; }
+  #back { background: var(--gold); color: #2a1d00; border: none; border-radius: 999px; padding: 8px 18px; font-weight: 800; font-size: 16px; box-shadow: 0 3px 0 #b88a00; }
+  #back:active { transform: translateY(2px); box-shadow: 0 1px 0 #b88a00; }
+  #ptitle { font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #frame { flex: 1; width: 100%; border: 0; background: #fff; }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">
-    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#111" stroke-width="6"/><path d="M4 50a46 46 0 0 1 92 0z" fill="#e53935" stroke="#111" stroke-width="6"/><path d="M4 50h92" stroke="#111" stroke-width="8"/><circle cx="50" cy="50" r="14" fill="#fff" stroke="#111" stroke-width="7"/></svg>
-    포켓몬 지역 퀴즈
-  </div>
-  <div class="total">🏆 클리어 <b id="tot">0</b> / 9</div>
-  <div class="ctl">
-    <button class="pill" id="bSil" title="포켓몬이 검은 그림자로만 보입니다"><span class="sw"></span>실루엣 모드</button>
-    <button class="pill" id="bMute">🔊 소리</button>
-    <button class="pill" id="bReset">↺ 기록 초기화</button>
-  </div>
-</header>
+<main id="home">
+  <header>
+    <h1 id="title"></h1>
+    <p id="subtitle"></p>
+  </header>
+  <section class="grid" id="grid" aria-label="게임 목록"></section>
+  <footer>
+    게임 파일(.html)은 이 파일과 <b>같은 폴더</b>에 두세요.<br>
+    새 게임은 아래 코드의 <code>GAMES</code> 목록에 한 줄만 추가하면 카드가 생겨요.
+  </footer>
+</main>
 
-<div id="mapwrap"><svg id="map" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid meet"></svg></div>
-<div id="note">지역을 클릭해서 도전하세요 · 지역마다 10문제를 맞추면 클리어!</div>
-
-<div id="modal">
-  <div class="card" id="card">
-    <div class="top">
-      <span class="tag" id="qTag">-</span>
-      <div class="dots" id="dots"></div>
-      <span class="stat" id="qStat"></span>
-      <button class="x" id="qClose" title="닫기 (Esc)">✕</button>
-    </div>
-    <div id="quiz">
-      <div class="qbody">
-        <div class="pic" id="pic"><div class="spin"><span>불러오는 중…</span></div><img id="img" class="hide" alt="포켓몬"><div class="no" id="picNo"></div></div>
-        <div>
-          <p class="q">이 포켓몬의 이름은?</p>
-          <div class="opts" id="opts"></div>
-          <div class="fb"><div class="msg" id="msg"></div><button class="skip" id="bSkip" style="display:none">다른 문제</button><button class="next" id="bNext">다음 ▶</button></div>
-        </div>
-      </div>
-    </div>
-    <div id="clear">
-      <h2>🎉 CLEAR! 🎉</h2>
-      <div class="st" id="clStars"></div>
-      <img id="clImg" alt="">
-      <p id="clName" style="font-size:22px;font-weight:bold"></p>
-      <p id="clInfo"></p>
-      <p id="clAll" style="color:#ffd54a;font-weight:bold"></p>
-      <div class="row"><button class="btn" id="bAgain">🔁 다시 도전</button><button class="btn pri" id="bMap">🗺 지도로</button></div>
-    </div>
+<div id="play">
+  <div id="bar">
+    <button id="back" type="button">🏠 메인으로</button>
+    <span id="ptitle"></span>
   </div>
+  <iframe id="frame" title="게임 화면" allow="autoplay; fullscreen"></iframe>
 </div>
-<canvas id="fx"></canvas>
 
 <script>
-(() => {
-'use strict';
-const $ = id => document.getElementById(id);
-const NAMES = ["","이상해씨","이상해풀","이상해꽃","파이리","리자드","리자몽","꼬부기","어니부기","거북왕","캐터피","단데기","버터플","뿔충이","딱충이","독침붕","구구","피죤","피죤투","꼬렛","레트라","깨비참","깨비드릴조","아보","아보크","피카츄","라이츄","모래두지","고지","니드런♀","니드리나","니드퀸","니드런♂","니드리노","니드킹","삐삐","픽시","식스테일","나인테일","푸린","푸크린","주뱃","골뱃","뚜벅쵸","냄새꼬","라플레시아","파라스","파라섹트","콘팡","도나리","디그다","닥트리오","나옹","페르시온","고라파덕","골덕","망키","성원숭","가디","윈디","발챙이","슈륙챙이","강챙이","캐이시","윤겔라","후딘","알통몬","근육몬","괴력몬","모다피","우츠동","우츠보트","왕눈해","독파리","꼬마돌","데구리","딱구리","포니타","날쌩마","야돈","야도란","코일","레어코일","파오리","두두","두트리오","쥬쥬","쥬레곤","질퍽이","질뻐기","셀러","파르셀","고오스","고우스트","팬텀","롱스톤","슬리프","슬리퍼","크랩","킹크랩","찌리리공","붐볼","아라리","나시","탕구리","텅구리","시라소몬","홍수몬","내루미","또가스","또도가스","뿔카노","코뿌리","럭키","덩쿠리","캥카","쏘드라","시드라","콘치","왕콘치","별가사리","아쿠스타","마임맨","스라크","루주라","에레브","마그마","쁘사이저","켄타로스","잉어킹","갸라도스","라프라스","메타몽","이브이","샤미드","쥬피썬더","부스터","폴리곤","암나이트","암스타","투구","투구푸스","프테라","잠만보","프리져","썬더","파이어","미뇽","신뇽","망나뇽","뮤츠","뮤","치코리타","베이리프","메가니움","브케인","마그케인","블레이범","리아코","엘리게이","장크로다일","꼬리선","다꼬리","부우부","야부엉","레디바","레디안","페이검","아리아도스","크로뱃","초라기","랜턴","피츄","삐","푸푸린","토게피","토게틱","네이티","네이티오","메리프","보송송","전룡","아르코","마릴","마릴리","꼬지모","왕구리","통통코","두코","솜솜코","에이팜","해너츠","해루미","왕자리","우파","누오","에브이","블래키","니로우","야도킹","무우마","안농","마자용","키링키","피콘","쏘콘","노고치","글라이거","강철톤","블루","그랑블루","침바루","핫삼","단단지","헤라크로스","포푸니","깜지곰","링곰","마그마그","마그카르고","꾸꾸리","메꾸리","코산호","총어","대포무노","딜리버드","만타인","무장조","델빌","헬가","킹드라","코코리","코리갑","폴리곤2","노라키","루브도","배루키","카포에라","뽀뽀라","에레키드","마그비","밀탱크","해피너스","라이코","앤테이","스이쿤","애버라스","데기라스","마기라스","루기아","칠색조","세레비","나무지기","나무돌이","나무킹","아차모","영치코","번치코","물짱이","늪짱이","대짱이","포챠나","그라에나","지그제구리","직구리","개무소","실쿤","뷰티플라이","카스쿤","독케일","연꽃몬","로토스","로파파","도토링","잎새코","다탱구","테일로","스왈로","갈모매","패리퍼","랄토스","킬리아","가디안","비구술","비나방","버섯꼬","버섯모","게을로","발바로","게을킹","토중몬","아이스크","껍질몬","소곤룡","노공룡","폭음룡","마크탕","하리뭉","루리리","코코파스","에나비","델케티","깜까미","입치트","가보리","갱도라","보스로라","요가랑","요가램","썬더라이","썬더볼트","플러시","마이농","볼비트","네오비트","로젤리아","꼴깍몬","꿀꺽몬","샤프니아","샤크니아","고래왕자","고래왕","둔타","폭타","코터스","피그점프","피그킹","얼루기","톱치","비브라바","플라이곤","선인왕","밤선인","파비코","파비코리","쟝고","세비퍼","루나톤","솔록","미꾸리","메깅","가재군","가재장군","오뚝군","점토도리","릴링","릴리요","아노딥스","아말도","빈티나","밀로틱","캐스퐁","켈리몬","어둠대신","다크펫","해골몽","미라몽","트로피우스","치렁","앱솔","마자","눈꼬마","얼음귀신","대굴레오","씨레오","씨카이저","진주몽","헌테일","분홍장이","시라칸","사랑동이","아공이","쉘곤","보만다","메탕","메탕구","메타그로스","레지락","레지아이스","레지스틸","라티아스","라티오스","가이오가","그란돈","레쿠쟈","지라치","테오키스","모부기","수풀부기","토대부기","불꽃숭이","파이숭이","초염몽","팽도리","팽태자","엠페르트","찌르꼬","찌르버드","찌르호크","비버니","비버통","귀뚤뚜기","귀뚤톡크","꼬링크","럭시오","렌트라","꼬몽울","로즈레이드","두개도스","램펄드","방패톱스","바리톱스","도롱충이","도롱마담","나메일","세꿀버리","비퀸","파치리스","브이젤","플로젤","체리버","체리꼬","깝질무","트리토돈","겟핸보숭","흔들풍손","둥실라이드","이어롤","이어롭","무우마직","돈크로우","나옹마","몬냥이","랑딸랑","스컹뿡","스컹탱크","동미러","동탁군","꼬지지","흉내내","핑복","페라페","화강돌","딥상어동","한바이트","한카리아스","먹고자","리오르","루카리오","히포포타스","하마돈","스콜피","드래피온","삐딱구리","독개굴","무스틈니","형광어","네오라이트","타만타","눈쓰개","눈설왕","포푸니라","자포코일","내룸벨트","거대코뿌리","덩쿠림보","에레키블","마그마번","토게키스","메가자리","리피아","글레이시아","글라이온","맘모꾸리","폴리곤Z","엘레이드","대코파스","야느와르몽","눈여아","로토무","유크시","엠라이트","아그놈","디아루가","펄기아","히드런","레지기가스","기라티나","크레세리아","피오네","마나피","다크라이","쉐이미","아르세우스","비크티니","주리비얀","샤비","샤로다","뚜꾸리","차오꿀","염무왕","수댕이","쌍검자비","대검귀","보르쥐","보르그","요테리","하데리어","바랜드","쌔비냥","레파르다스","야나프","야나키","바오프","바오키","앗차프","앗차키","몽나","몽얌나","콩둘기","유토브","켄호로우","줄뮤마","제브라이카","단굴","암트르","기가이어스","또르박쥐","맘박쥐","두더류","몰드류","다부니","으랏차","토쇠골","노보청","동챙이","두까비","두빅굴","던지미","타격귀","두르보","두르쿤","모아머","마디네","휠구","펜드라","소미안","엘풍","치릴리","드레디어","배쓰나이","깜눈크","악비르","악비아르","달막화","불비달마","마라카치","돌살이","암팰리스","곤율랭","곤율거니","심보러","데스마스","데스니칸","프로토가","늑골라","아켄","아케오스","깨봉이","더스트나","조로아","조로아크","치라미","치라치노","고디탱","고디보미","고디모아젤","유니란","듀란","란쿨루스","꼬지보리","스완나","바닐프티","바닐리치","배바닐라","사철록","바라철록","에몽가","딱정곤","슈바르고","깜놀버슬","뽀록나","탱그릴","탱탱겔","맘복치","파쪼옥","전툴라","철시드","너트령","기어르","기기어르","기기기어르","저리어","저리릴","저리더프","리그레","벰크","불켜미","램프라","샹델라","터검니","액슨도","액스라이즈","코고미","툰베어","프리지오","쪼마리","어지리더","메더","비조푸","비조도","크리만","골비람","골루그","자망칼","절각참","버프론","수리둥보","워글","벌차이","버랜지나","앤티골","아이앤트","모노두","디헤드","삼삼드래","활화르바","불카모스","코바르온","테라키온","비리디온","토네로스","볼트로스","레시라무","제크로무","랜드로스","큐레무","케르디오","메로엣타","게노세크트","도치마론","도치보구","브리가론","푸호꼬","테르나","마폭시","개구마르","개굴반장","개굴닌자","파르빗","파르토","화살꼬빈","불화살빈","파이어로","분이벌레","분떠도리","비비용","레오꼬","화염레오","플라베베","플라엣테","플라제스","메이클","고고트","판짱","부란다","트리미앙","냐스퍼","냐오닉스","단칼빙","쌍검킬","킬가르도","슈쁘","프레프티르","나룸퍼프","나루림","오케이징","칼라마네로","거북손손","거북손데스","수레기","드래캄","완철포","블로스터","목도리키텔","일레도리자드","티고라스","견고라스","아마루스","아마루르가","님피아","루차불","데덴네","멜리시","미끄메라","미끄네일","미끄래곤","클레피","나목령","대로트","호바귀","펌킨인","꽁어름","크레베이스","음뱃","음번","제르네아스","이벨타르","지가르데","디안시","후파","볼케니온","나몰빼미","빼미스로우","모크나이퍼","냐오불","냐오히트","어흥염","누리공","키요공","누리레느","콕코구리","크라파","왕큰부리","영구스","형사구스","턱지충이","전지충이","투구뿌논","오기지게","모단단게","춤추새","에블리","에리본","암멍이","루가루암","약어리","시마사리","더시마사리","머드나기","만마드","물거미","깨비물거미","짜랑랑","라란티스","자마슈","마셰이드","야도뇽","염뉴트","포곰곰","이븐곰","달콤아","달무리나","달코퀸","큐아링","하랑우탄","내던숭이","꼬시레","갑주무사","모래꿍","모래성이당","해무기","타입:널","실버디","메테노","자말라","폭거북스","토게데마루","따라큐","치갈기","할비롱","타타륜","짜랑꼬","짜랑고우","짜랑고우거","카푸꼬꼬꼭","카푸나비나","카푸브루루","카푸느지느","코스모그","코스모움","솔가레오","루나아라","텅비드","매시붕","페로코체","전수목","철화구야","종이신도","악식킹","네크로즈마","마기아나","마샤도","베베놈","아고용","차곡차곡","두파팡","제라오라","멜탄","멜메탈","흥나숭","채키몽","고릴타","염버니","래비풋","에이스번","울머기","누겔레온","인텔리레온","탐리스","요씽리스","파라꼬","파크로우","아머까오","두루지벌레","레돔벌레","이올브","훔처우","폭슬라이","꼬모카","백솜모카","우르","배우르","깨물부기","갈가부기","멍파치","펄스멍","탄동","탄차곤","석탄산","과사삭벌레","애프룡","단지래플","모래뱀","사다이사","윽우지","찌로꼬치","꼬치조","일레즌","스트린더","태우지네","다태우지네","때때무노","케오퍼스","데인차","포트데스","몸지브림","손지브림","브리무음","메롱꿍","쏘겨모","오롱털","가로막구리","나이킹","산호르곤","창파나이트","마임꽁꽁","데스판","마빌크","마휘핑","대여르","찌르성게","누니머기","모스노우","돌헨진","빙큐보","에써르","모르페코","끼리동","대왕끼리동","파치래곤","파치르돈","어래곤","어치르돈","두랄루돈","드라꼰","드래런치","드래펄트","자시안","자마젠타","무한다이노","치고마","우라오스","자루도","레지에레키","레지드래고","블리자포스","레이스포스","버드렉스","신비록","사마자르","다투곰","대쓰여너","포푸니크","장침바루","러브로스","나오하","나로테","마스카나","뜨아거","악뜨거","라우드본","꾸왁스","아꾸왁","웨이니발","맛보돈","퍼퓨돈","타랜툴라","트래피더","콩알뚜기","엑스레그","빠모","빠모트","빠르모트","두리쥐","파밀리쥐","쫀도기","바우첼","미니브","올리뇨","올리르바","시비꼬","베베솔트","스태솔트","콜로솔트","카르본","카디나르마","파라블레이즈","빈나두","찌리배리","찌리비","찌리비크","오라티프","마피티프","땃쭈르","태깅구르","그푸리","공푸리","들눈해","육파리","절벼게","캡싸이","스코빌런","구르데","베라카스","하느라기","클레스퍼트라","어리짱","벼리짱","두드리짱","바다그다","바닥트리오","떨구새","맨돌핀","돌핀맨","부르롱","부르르룸","모토마","꿈트렁","초롱순","킬라플로르","망망이","묘두기","꼬이밍고","터벅고래","우락고래","가비루사","어써러셔","싸리용","저승갓숭","토오","키키링","노고고치","대도각참","위대한엄니","우렁찬꼬리","사나운버섯","날개치는머리","땅을기는날개","모래털가죽","무쇠바퀴","무쇠보따리","무쇠손","무쇠머리","무쇠독나방","무쇠가시","드니차","드니꽁","드닐레이브","모으령","타부자고","총지엔","파오젠","딩루","위유이","고동치는달","무쇠무인","코라이돈","미라이돈","굽이치는물결","무쇠잎새","과미르","차데스","그우린차","조타구","이야후","기로치","오거폰","브리두라스","과미드라","꿰뚫는화염","날뛰는우레","무쇠암석","무쇠감투","테라파고스","복숭악동"];               // NAMES[도감번호] = 한국어 이름
-const NEED = 10;                       // 지역 클리어에 필요한 정답 수
-const KEY = 'poke-quiz-v1';
-
-/* 지역 = 세대별 도감 번호 구간 */
-const REGIONS = [
-  { ko:'관동지방',   en:'KANTO',  gen:1, from:1,   to:151,  color:'#e05a4f', mascot:6,    x:200,  y:140 },
-  { ko:'성도지방',   en:'JOHTO',  gen:2, from:152, to:251,  color:'#d9a93a', mascot:249,  x:600,  y:140 },
-  { ko:'호연지방',   en:'HOENN',  gen:3, from:252, to:386,  color:'#34a876', mascot:384,  x:1000, y:140 },
-  { ko:'신오지방',   en:'SINNOH', gen:4, from:387, to:493,  color:'#6f86d9', mascot:483,  x:1000, y:360 },
-  { ko:'하나지방',   en:'UNOVA',  gen:5, from:494, to:649,  color:'#8e9bb0', mascot:643,  x:600,  y:360 },
-  { ko:'칼로스지방', en:'KALOS',  gen:6, from:650, to:721,  color:'#cf6aa8', mascot:716,  x:200,  y:360 },
-  { ko:'알로라지방', en:'ALOLA',  gen:7, from:722, to:809,  color:'#ee8d3c', mascot:791,  x:200,  y:580 },
-  { ko:'가라르지방', en:'GALAR',  gen:8, from:810, to:905,  color:'#8f64d6', mascot:890,  x:600,  y:580 },
-  { ko:'팔데아지방', en:'PALDEA', gen:9, from:906, to:1025, color:'#4aa8d8', mascot:1007, x:1000, y:580 },
+// ===== 설정: 여기만 고치면 돼요 =====
+const TITLE = '단델의 게임 오락실';
+const SUBTITLE = '하고 싶은 게임을 골라 보세요!';
+// 새 게임 추가: 아래 목록에 한 항목을 복사해서 붙여넣기
+//  file   : 게임 html 파일 이름 (이 파일과 같은 폴더)
+//  emoji  : 썸네일에 그려질 이모지 3개 / colors: 썸네일 배경 그라데이션 색 2개
+//  thumb  : 썸네일 이미지 파일 경로 (예: 'thumbs/pokemon.png'). 비워 두면 emoji 썸네일을 써요.
+const GAMES = [
+  { id: 'pokemon', title: '단델 & 다크라이의 포켓몬 모험', desc: '풀숲을 누비며 포켓몬을 잡고, 로켓단과 싸우고, 전설의 탑에 도전해요.',
+    file: 'pokemon_dandel_darkrai.html', emoji: ['🧑', '🌑', '🗼'], colors: ['#2b1f6b', '#8f5bff'], thumb: '' },
+  { id: 'quiz', title: '모험 퀴즈 – 영어 & 수학', desc: '몬스터를 물리치며 영어와 수학을 익혀요. 16단계 모험! (6세 · 8세)',
+    file: 'index1.html', emoji: ['🐻', '📚', '🦊'], colors: ['#12788a', '#7fdc8f'], thumb: '' }
 ];
-const IMG = id => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
-const IMG2 = id => `https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/${id}.png`;
 
-/* ---------- 저장 ---------- */
-let S = { r: REGIONS.map(() => ({ c: 0, done: false, stars: 0 })), sil: false, mute: false };
-try {
-  const v = JSON.parse(localStorage.getItem(KEY) || 'null');
-  if (v && Array.isArray(v.r) && v.r.length === REGIONS.length) S = Object.assign(S, v);
-} catch {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+// ===== 화면 =====
+const $ = s => document.querySelector(s);
+document.title = TITLE;
+$('#title').textContent = TITLE;
+$('#subtitle').textContent = SUBTITLE;
 
-const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-
-/* ---------- 소리 ---------- */
-let ac = null;
-function beep(notes) {
-  if (S.mute) return;
-  try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    if (ac.state === 'suspended') ac.resume();
-    notes.forEach(([f, d, t = 0, type = 'triangle']) => {
-      const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t;
-      o.type = type; o.frequency.value = f;
-      g.gain.setValueAtTime(0.13, s); g.gain.exponentialRampToValueAtTime(0.0001, s + d);
-      o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s + d + 0.02);
-    });
-  } catch {}
+function thumbHTML(g) {
+  if (g.thumb) return `<img src="${g.thumb}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'art',style:'background:linear-gradient(135deg,${g.colors[0]},${g.colors[1]})',innerHTML:'<span class=e2>${g.emoji[1]}</span>'}))">`;
+  const [a, b, c] = g.emoji;
+  return `<div class="art" style="background:linear-gradient(135deg,${g.colors[0]},${g.colors[1]})"><span class="e1">${a}</span><span class="e2">${b}</span><span class="e3">${c}</span></div>`;
 }
-const sndOk = () => beep([[784, .12], [1047, .22, .09]]);
-const sndNo = () => beep([[220, .25, 0, 'sawtooth'], [165, .3, .1, 'sawtooth']]);
-const sndClear = () => beep([[523, .2], [659, .2, .15], [784, .2, .3], [1047, .5, .45], [784, .15, .7], [1047, .6, .85]]);
-
-/* =====================================================================
- *  지도 (SVG) — 섬 모양은 시드 기반으로 생성
- * ===================================================================== */
-function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function blob(rx, ry, seed, n = 16) {
-  const r = rng(seed), ph = r() * 6.28, ph2 = r() * 6.28, pts = [];
-  for (let i = 0; i < n; i++) {
-    const a = i / n * 6.2832;
-    const k = (0.84 + 0.14 * r()) * (1 + 0.07 * Math.sin(a * 2 + ph) + 0.05 * Math.sin(a * 3 + ph2));
-    pts.push([Math.cos(a) * rx * k, Math.sin(a) * ry * k]);
-  }
-  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
-  for (let i = 0; i < n; i++) {
-    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += `C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
-  }
-  return d + 'Z';
-}
-
-function renderMap() {
-  const done = S.r.filter(x => x.done).length;
-  $('tot').textContent = done;
-  let svg = `<defs>
-    <radialGradient id="sea" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#1f6fb3"/><stop offset=".6" stop-color="#124a86"/><stop offset="1" stop-color="#0a2550"/></radialGradient>
-    <pattern id="wave" width="44" height="26" patternUnits="userSpaceOnUse"><path d="M0 13q11-10 22 0t22 0" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="2"/></pattern>
-    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#021028" flood-opacity=".55"/></filter>
-  </defs>
-  <rect width="1200" height="720" fill="url(#sea)"/><rect width="1200" height="720" fill="url(#wave)"/>`;
-
-  // 세대 순서대로 이어지는 항로
-  let d = '';
-  REGIONS.forEach((g, i) => {
-    if (!i) { d += `M${g.x},${g.y}`; return; }
-    const p = REGIONS[i - 1], mx = (p.x + g.x) / 2, my = (p.y + g.y) / 2, o = i % 2 ? -46 : 46;
-    d += ` Q${mx + (p.y === g.y ? 0 : o)},${my + (p.y === g.y ? o : 0)} ${g.x},${g.y}`;
-  });
-  svg += `<path class="route" d="${d}"/>`;
-
-  REGIONS.forEach((g, i) => {
-    const st = S.r[i], pct = Math.min(1, st.c / NEED), n = g.to - g.from + 1;
-    const shape = blob(150, 102, g.gen * 97 + 11), sat = [[-128, 92, 8], [138, -86, 5]];
-    svg += `<g class="isl" data-i="${i}" tabindex="0" role="button" aria-label="${g.ko} 퀴즈 시작" transform="translate(${g.x},${g.y})"><g class="body">
-      <path d="${shape}" transform="scale(1.1)" fill="#7fd0ff" fill-opacity=".16"/>
-      ${sat.map(([x, y, s], k) => `<path d="${blob(24 + s * 2, 16 + s, g.gen * 31 + k, 9)}" transform="translate(${x},${y})" fill="${g.color}" stroke="#ffffff88" stroke-width="3"/>`).join('')}
-      <path d="${shape}" fill="${g.color}" stroke="#ffffffaa" stroke-width="5" filter="url(#sh)"/>
-      <path d="${shape}" transform="scale(.8)" fill="#fff" fill-opacity=".11"/>
-      ${st.done ? `<path d="${shape}" fill="none" stroke="#ffd54a" stroke-width="6" class="cleared-glow"/>` : ''}
-      <g class="bob" style="animation-delay:${-i * .37}s"><image href="${IMG(g.mascot)}" x="-50" y="-98" width="100" height="100"/></g>
-      <text class="en" x="0" y="2" text-anchor="middle">${g.en}</text>
-      <text class="nm" x="0" y="30" text-anchor="middle">${g.ko}</text>
-      <text class="sub" x="0" y="49" text-anchor="middle">${g.gen}세대 · No.${g.from}~${g.to} (${n}종)</text>
-      <rect x="-62" y="60" width="124" height="11" rx="5.5" fill="#0a1a3a" fill-opacity=".65"/>
-      <rect x="-62" y="60" width="${124 * (st.done ? 1 : pct)}" height="11" rx="5.5" fill="${st.done ? '#ffd54a' : '#7dffb0'}"/>
-      <text class="sub" x="0" y="84" text-anchor="middle" style="font-weight:bold;font-size:14px">${st.done ? '★'.repeat(st.stars) + '☆'.repeat(3 - st.stars) + ' CLEAR' : st.c + ' / ' + NEED}</text>
-      <g class="hint"><rect x="-44" y="-122" width="88" height="24" rx="12" fill="#fff"/><text x="0" y="-105" text-anchor="middle" font-size="13" font-weight="bold" fill="#123">▶ 도전하기</text></g>
-    </g></g>`;
-  });
-  $('map').innerHTML = svg;
-}
-$('map').addEventListener('click', e => { const g = e.target.closest('.isl'); if (g) openRegion(+g.dataset.i); });
-$('map').addEventListener('keydown', e => { const g = e.target.closest && e.target.closest('.isl'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openRegion(+g.dataset.i); } });
-
-/* =====================================================================
- *  퀴즈
- * ===================================================================== */
-let Q = null, tok = 0, autoT = 0;
-const modal = $('modal'), card = $('card');
-
-function openRegion(ri) {
-  const g = REGIONS[ri], st = S.r[ri];
-  if (st.done) { st.c = 0; save(); }                 // 클리어한 지역은 새로 도전
-  const ids = []; for (let i = g.from; i <= g.to; i++) ids.push(i);
-  Q = { ri, queue: shuffle(ids), qi: 0, wrong: 0, tries: 0, cur: null, locked: true };
-  card.style.setProperty('--c', g.color);
-  card.classList.remove('cleared');
-  $('qTag').textContent = `${g.ko} · ${g.gen}세대`;
-  modal.classList.add('show');
-  nextQ();
-}
-function closeModal() { clearTimeout(autoT); tok++; Q = null; modal.classList.remove('show'); renderMap(); }
-
-function drawDots() {
-  const c = S.r[Q.ri].c;
-  $('dots').innerHTML = Array.from({ length: NEED }, (_, i) => `<i class="${i < c ? 'on' : ''}">${i < c ? '★' : ''}</i>`).join('');
-  $('qStat').textContent = Q.wrong ? `오답 ${Q.wrong}` : '';
-}
-
-function nextQ() {
-  clearTimeout(autoT);
-  if (S.r[Q.ri].c >= NEED) return showClear();
-  if (Q.qi >= Q.queue.length) { Q.queue = shuffle(Q.queue); Q.qi = 0; }
-  const g = REGIONS[Q.ri], id = Q.queue[Q.qi++];
-  const wrongIds = new Set([id]), opts = [{ id, ok: true }];
-  while (opts.length < 4) {                           // 같은 지역에서 오답 보기 3개
-    const w = g.from + Math.random() * (g.to - g.from + 1) | 0;
-    if (!wrongIds.has(w) && NAMES[w] !== NAMES[id]) { wrongIds.add(w); opts.push({ id: w, ok: false }); }
-  }
-  Q.cur = { id, opts: shuffle(opts) }; Q.locked = true;
-  drawDots();
-  $('opts').innerHTML = Q.cur.opts.map((o, i) => `<button class="opt" data-i="${i}" disabled><kbd>${i + 1}</kbd>${NAMES[o.id]}</button>`).join('');
-  $('msg').textContent = ''; $('msg').className = 'msg';
-  $('bNext').classList.remove('show'); $('bSkip').style.display = 'none';
-  $('pic').classList.remove('rev'); $('picNo').textContent = '';
-  setImage(id);
-  const nx = Q.queue[Q.qi]; if (nx) new Image().src = IMG(nx);   // 다음 문제 미리 받기
-}
-
-function setImage(id) {
-  const my = ++tok, img = $('img');
-  const sp = $('pic').querySelector('.spin');
-  if (sp) sp.style.display = '';
-  img.classList.add('hide'); img.classList.toggle('sil', S.sil);
-  let triedAlt = false;
-  img.onload = () => {
-    if (my !== tok) return;
-    img.classList.remove('hide'); if ($('pic').querySelector('.spin')) $('pic').querySelector('.spin').style.display = 'none';
-    Q.locked = false; document.querySelectorAll('.opt').forEach(b => b.disabled = false);
-  };
-  img.onerror = () => {
-    if (my !== tok) return;
-    if (!triedAlt) { triedAlt = true; img.src = IMG2(id); return; }
-    $('pic').querySelector('.spin').style.display = 'none';
-    $('msg').textContent = '이미지를 불러오지 못했어요. 인터넷 연결을 확인하세요.'; $('msg').className = 'msg no';
-    $('bSkip').style.display = '';
-  };
-  img.src = IMG(id);
-}
-
-function answer(i) {
-  if (!Q || Q.locked) return;
-  Q.locked = true; Q.tries++;
-  const o = Q.cur.opts[i], btns = document.querySelectorAll('.opt');
-  btns.forEach((b, k) => { b.disabled = true; if (Q.cur.opts[k].ok) b.classList.add('ok'); else if (k === i) b.classList.add('no'); else b.classList.add('dim'); });
-  $('img').classList.remove('sil'); $('pic').classList.add('rev'); $('picNo').textContent = 'No.' + String(Q.cur.id).padStart(4, '0');
-  const st = S.r[Q.ri];
-  if (o.ok) {
-    st.c++; save(); sndOk();
-    $('msg').textContent = `정답! ${NAMES[Q.cur.id]}`; $('msg').className = 'msg ok';
-    drawDots();
-    if (st.c >= NEED) { autoT = setTimeout(nextQ, 1100); return; }
-    $('bNext').classList.add('show');
-    autoT = setTimeout(nextQ, 1500);
-  } else {
-    Q.wrong++; sndNo();
-    $('msg').textContent = `아쉬워요! 정답은 ${NAMES[Q.cur.id]}`; $('msg').className = 'msg no';
-    drawDots(); $('bNext').classList.add('show');
-  }
-}
-
-function showClear() {
-  const g = REGIONS[Q.ri], st = S.r[Q.ri];
-  const stars = Q.wrong <= 2 ? 3 : Q.wrong <= 5 ? 2 : 1;
-  st.done = true; st.stars = Math.max(st.stars || 0, stars); save();
-  card.classList.add('cleared');
-  $('clStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
-  $('clStars').style.color = '#ffd54a';
-  $('clImg').src = IMG(g.mascot);
-  $('clName').textContent = `${g.ko} 클리어!`;
-  $('clInfo').textContent = `정답 ${NEED}개 · 오답 ${Q.wrong}개 · 정확도 ${Math.round(NEED / (NEED + Q.wrong) * 100)}%`;
-  const all = S.r.filter(x => x.done).length;
-  $('clAll').textContent = all === REGIONS.length ? '🏆 모든 지역을 클리어했어요! 포켓몬 마스터!' : `전체 ${all} / ${REGIONS.length} 지역 클리어`;
-  sndClear(); confetti();
-}
-
-$('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) answer(+b.dataset.i); });
-$('bNext').onclick = nextQ;
-$('bSkip').onclick = nextQ;
-$('qClose').onclick = closeModal;
-$('bMap').onclick = closeModal;
-$('bAgain').onclick = () => { const ri = Q.ri; S.r[ri].c = 0; save(); openRegion(ri); };
-modal.addEventListener('mousedown', e => { if (e.target === modal) closeModal(); });
-window.addEventListener('keydown', e => {
-  if (!Q) return;
-  if (e.key === 'Escape') closeModal();
-  else if (card.classList.contains('cleared')) return;
-  else if (/^[1-4]$/.test(e.key)) answer(+e.key - 1);
-  else if ((e.key === 'Enter' || e.key === ' ') && $('bNext').classList.contains('show')) { e.preventDefault(); nextQ(); }
+GAMES.forEach(g => {
+  const b = document.createElement('button');
+  b.className = 'card'; b.type = 'button';
+  b.innerHTML = `<div class="thumb">${thumbHTML(g)}</div>
+    <div class="info"><h2></h2><p></p><span class="play">▶ 플레이</span></div>`;
+  b.querySelector('h2').textContent = g.title;
+  b.querySelector('p').textContent = g.desc;
+  b.onclick = () => { location.hash = 'play-' + g.id; };
+  $('#grid').appendChild(b);
 });
 
-/* ---------- 상단 버튼 ---------- */
-function syncCtl() { $('bSil').classList.toggle('on', S.sil); $('bMute').textContent = S.mute ? '🔇 소리 꺼짐' : '🔊 소리'; }
-$('bSil').onclick = () => { S.sil = !S.sil; save(); syncCtl(); };
-$('bMute').onclick = () => { S.mute = !S.mute; save(); syncCtl(); };
-$('bReset').onclick = () => {
-  if (!confirm('모든 지역의 진행 기록을 지울까요?')) return;
-  S.r = REGIONS.map(() => ({ c: 0, done: false, stars: 0 })); save(); renderMap();
-};
-
-/* ---------- 축하 효과 ---------- */
-function confetti() {
-  const cv = $('fx'), c = cv.getContext('2d'), dpr = devicePixelRatio || 1;
-  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; c.scale(dpr, dpr);
-  const ps = Array.from({ length: 170 }, () => ({ x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight * .45, vx: (Math.random() - .5) * 15, vy: -Math.random() * 15 - 4,
-    w: 6 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - .5) * .5, c: `hsl(${Math.random() * 360},90%,60%)` }));
-  let f = 0;
-  (function loop() {
-    c.clearRect(0, 0, innerWidth, innerHeight);
-    ps.forEach(p => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += p.vr; c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillStyle = p.c; c.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2); c.restore(); });
-    if (++f < 200) requestAnimationFrame(loop); else c.clearRect(0, 0, innerWidth, innerHeight);
-  })();
+// 주소의 #play-게임id 로 화면 전환 (브라우저 뒤로가기 버튼도 메인으로 돌아와요)
+function route() {
+  const g = GAMES.find(x => location.hash === '#play-' + x.id);
+  if (g) {
+    $('#ptitle').textContent = g.title;
+    $('#frame').src = g.file;
+    $('#play').style.display = 'flex';
+    $('#home').style.display = 'none';
+    $('#back').focus();
+  } else {
+    $('#frame').src = 'about:blank';   // 게임 소리·타이머 정리
+    $('#play').style.display = 'none';
+    $('#home').style.display = 'flex';
+  }
 }
-
-syncCtl(); renderMap();
-})();
+$('#back').onclick = () => { location.hash = ''; };
+addEventListener('hashchange', route);
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('#play').style.display === 'flex') location.hash = ''; });
+route();
 </script>
 </body>
 </html>
